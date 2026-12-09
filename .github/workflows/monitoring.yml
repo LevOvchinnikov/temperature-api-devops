@@ -1,0 +1,64 @@
+name: Проверка Docker Compose и мониторинга
+on:
+  push:
+    branches: [main, feature/monitoring]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compose-monitoring:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Запуск инфраструктуры одной командой
+        run: docker compose up -d
+      - name: Проверка API, /metrics, Prometheus и Grafana
+        shell: bash
+        run: |
+          curl --retry 30 --retry-all-errors --retry-delay 1 --fail http://localhost:8000/health
+          curl --fail 'http://localhost:8000/convert?celsius=25' | python3 -c 'import json,sys; assert json.load(sys.stdin)["fahrenheit"] == 77.0'
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:8000/convert?celsius=bad')" = "422"
+          curl --fail http://localhost:8000/metrics | grep -q 'http_requests_total'
+          curl --fail http://localhost:8000/metrics | grep -q 'http_request_duration_seconds'
+
+          for i in $(seq 1 30); do
+            if curl -sf 'http://localhost:9090/api/v1/targets' | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["data"]["activeTargets"]
+          api_targets = [t for t in data if t["labels"].get("job") == "temperature-api"]
+          assert api_targets and api_targets[0]["health"] == "up"
+          '; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl -sf 'http://localhost:9090/api/v1/targets' | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["data"]["activeTargets"]
+          api_targets = [t for t in data if t["labels"].get("job") == "temperature-api"]
+          assert api_targets and api_targets[0]["health"] == "up", api_targets
+          '
+
+          curl --retry 30 --retry-all-errors --retry-delay 2 --fail http://localhost:3000/api/health
+          curl -sf -u admin:admin http://localhost:3000/api/datasources/uid/prometheus | python3 -c '
+          import json, sys
+          ds = json.load(sys.stdin)
+          assert ds["type"] == "prometheus" and ds["url"] == "http://prometheus:9090", ds
+          '
+          curl -sf -u admin:admin 'http://localhost:3000/api/datasources/proxy/uid/prometheus/api/v1/query?query=up%7Bjob%3D%22temperature-api%22%7D' | python3 -c '
+          import json, sys
+          res = json.load(sys.stdin)["data"]["result"]
+          assert res and res[0]["value"][1] == "1", res
+          '
+          curl -sf -u admin:admin http://localhost:3000/api/dashboards/uid/temperature-api | python3 -c '
+          import json, sys
+          dash = json.load(sys.stdin)["dashboard"]
+          assert dash["uid"] == "temperature-api" and len(dash["panels"]) >= 5, dash["title"]
+          '
+      - name: Состояние контейнеров и остановка окружения
+        if: always()
+        run: |
+          docker compose ps
+          docker compose down -v
