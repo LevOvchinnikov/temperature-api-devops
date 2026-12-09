@@ -16,9 +16,18 @@
 8. Моя часть (первый участник): API, проверки, Docker, CI/CD. Второй участник показывает Compose,
    Prometheus, Grafana и нагрузку.
 
+## Демонстрация через Actions
+
+Локальный Docker на текущей Windows недоступен. На защите откройте ссылку из
+REPORT.md на успешный запуск Actions. Покажите задание checks с тестами и Ruff,
+затем задание image: сборку текущего кода и шаг скачивания опубликованного
+релиза v0.1.0 из GHCR. Откройте артефакт docker-release-check: там сохранены
+digest и проверенные ответы API. Объясните, что контейнер фактически работал
+на Linux runner, а запуск на вашей Windows не заявляется.
+
 ## Часть второго участника (Docker Compose, мониторинг и нагрузочное тестирование)
 
-1. **Docker Compose (`docker-compose.yml`):** команда `docker compose up -d` поднимает три контейнера в общей сети: `api` (`:8000`), `prometheus` (`:9090`) и `grafana` (`:3000`). `prometheus` ждёт прохождения `HEALTHCHECK` у `api` (`condition: service_healthy`), переменные окружения передают конфигурацию без зашитых секретов.
+1. **Docker Compose (`docker-compose.yml`):** команда `docker compose up -d` поднимает три контейнера в общей сети: `api` (`:8000`), `prometheus` (`:9090`) и `grafana` (`:3000`). `prometheus` ждёт прохождения `HEALTHCHECK` у `api` (`condition: service_healthy`), переменные окружения передают конфигурацию без зашитых секретов. Контейнерный запуск стека проверяется на Linux в Actions (`.github/workflows/monitoring.yml`).
 2. **Инструментализация (`app/metrics.py`):** middleware FastAPI замеряет каждый запрос и отдаёт метрики на `GET /metrics` через `prometheus-client`: счётчик `http_requests_total{method, handler, status}`, гистограмму задержек `http_request_duration_seconds` и `http_requests_in_progress`. Сам `/metrics` исключён из подсчёта, неизвестные URL сводятся к `handler="unmatched"`.
 3. **Prometheus и Grafana Provisioning:** Prometheus опрашивает `/metrics` каждые 5 секунд. Grafana при старте автоматически подхватывает источник данных (`monitoring/grafana/provisioning/datasources/prometheus.yml`) и JSON-дашборд (`monitoring/grafana/dashboards/temperature-api.json`) без ручной настройки через UI.
 4. **Пять показателей дашборда:** доступность (`up{job="temperature-api"}` = `UP`, `100%`), общее количество запросов, интенсивность (`rate(http_requests_total[...])`), время ответа (`avg`, `p50`, `p95` через `histogram_quantile`) и ошибки (отдельно серверные `5xx` = `0%` и валидационные `4xx` / `422`).

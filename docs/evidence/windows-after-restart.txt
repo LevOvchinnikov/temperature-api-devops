@@ -1,0 +1,22 @@
+﻿
+
+FeatureName : VirtualMachinePlatform
+State       : Enabled
+
+
+
+
+
+FeatureName : Microsoft-Windows-Subsystem-Linux
+State       : Enabled
+
+
+
+
+Name        Status
+----        ------
+WslService Running
+
+
+False
+True
