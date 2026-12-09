@@ -1,2 +1,2 @@
 def test_demonstration():
-    assert False, 'Intentional CI failure'
+    assert False, "Intentional CI failure"
