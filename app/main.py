@@ -1,4 +1,4 @@
-"""Temperature conversion API; instrumentation can be attached in create_app."""
+"""API конвертации температуры; инструментализация подключается в create_app."""
 
 import os
 from typing import Annotated

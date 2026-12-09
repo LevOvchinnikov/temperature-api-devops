@@ -3,7 +3,7 @@
 ## Статус
 
 Моя реализация опубликована, CI проверен, релиз v0.1.0 выпущен в GHCR.
-Анонимное получение manifest подтверждено HTTP 200 и digest.
+Анонимное получение манифеста подтверждено HTTP 200 и контрольной суммой.
 Разделы напарника и снимок настроек Secrets ещё не заполнены;
 весь командный проект пока не завершён.
 
@@ -25,25 +25,25 @@ API не хранит данные; конвертация выполняетс�
 | Ветки и коммиты | [PR реализации](https://github.com/LevOvchinnikov/temperature-api-devops/pull/1), main и feature/ci-cd |
 | Секреты | [.gitignore](.gitignore), [ограниченная проверка истории](docs/evidence/secret-scan.txt); снимок Settings → Secrets НЕ ЗАПОЛНЕН; полный аудит истории не заявляется |
 | Запуск и два эндпоинта | [Команды и ожидаемые ответы](README.md#проверка-http), [код](app/main.py), [фактические HTTP-ответы](docs/evidence/local-http.txt): 200, 200, 422, /docs 200 |
-| Тесты | [Сценарии](tests/test_api.py); [JUnit](docs/evidence/local-tests.xml): 15 passed, 9 декабря 2026; Python 3.12.10, Windows |
+| Тесты | [Сценарии](tests/test_api.py); [JUnit](docs/evidence/local-tests.xml): 15 успешных тестов, 9 декабря 2026; Python 3.12.10, Windows |
 | Статический анализ | [Конфигурация Ruff](pyproject.toml); [локальный вывод](docs/evidence/local-quality.txt): pip check, Ruff check и format прошли |
-| CI push/PR | [Workflow](.github/workflows/ci.yml); [зелёный PR CI](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289092768) |
-| Неуспешный CI | [Красный запуск Pytest](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289104023): 1 failed, 15 passed; image job пропущен. [PR №2](https://github.com/LevOvchinnikov/temperature-api-devops/pull/2) закрыт без слияния |
-| Docker и непривилегированный пользователь | [Dockerfile](Dockerfile); [успешная сборка, UID и HTTP smoke](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289092768) |
-| GHCR и версия исходников | [Пакет](https://github.com/users/LevOvchinnikov/packages/container/package/temperature-api-devops), теги v0.1.0, latest, sha-f08fcde4ceeadfed50b60affd72a1f868dbd39ec; [анонимный manifest](docs/evidence/ghcr-public.txt) |
+| CI push/PR | [Конфигурация CI](.github/workflows/ci.yml); [зелёный PR CI](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289092768) |
+| Неуспешный CI | [Красный запуск Pytest](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289104023): 1 неуспешный и 15 успешных тестов; задание сборки образа пропущен. [PR №2](https://github.com/LevOvchinnikov/temperature-api-devops/pull/2) закрыт без слияния |
+| Docker и непривилегированный пользователь | [Dockerfile](Dockerfile); [успешная сборка, UID и проверки HTTP](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289092768) |
+| GHCR и версия исходников | [Пакет](https://github.com/users/LevOvchinnikov/packages/container/package/temperature-api-devops), теги v0.1.0, latest, sha-f08fcde4ceeadfed50b60affd72a1f868dbd39ec; [анонимное получение манифеста](docs/evidence/ghcr-public.txt) |
 | Расширение 5.2 | [Успешная публикация по тегу v0.1.0](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289511361), [исходный коммит релиза](https://github.com/LevOvchinnikov/temperature-api-devops/commit/f08fcde4ceeadfed50b60affd72a1f868dbd39ec) |
 
 Образ: `ghcr.io/levovchinnikov/temperature-api-devops:v0.1.0`.
-Digest: `sha256:10fc46e7d74076c6d22160d7037e9860ed99002f48f39baa2dbecfbe9eebab20`.
-В релизном workflow запускался собранный образ перед публикацией; анонимное
-получение manifest из GHCR проверено отдельно. Локальный docker pull/run
-на Windows ещё не выполнен из-за отсутствия работающего WSL/Engine.
+Контрольная сумма образа: `sha256:10fc46e7d74076c6d22160d7037e9860ed99002f48f39baa2dbecfbe9eebab20`.
+В релизном процессе CI запускался собранный образ перед публикацией; анонимное
+получение манифеста из GHCR проверено отдельно. Локальный docker pull/run
+на Windows ещё не выполнен из-за отсутствия работающих WSL и Docker Engine.
 
 ## Разделы напарника — не заполнены
 
 - Docker Compose: НЕ ЗАПОЛНЕНО — ссылка на конфигурацию и доказательство запуска одной командой.
-- Инструментализация /metrics и Prometheus: НЕ ЗАПОЛНЕНО — конфигурация и живой target UP.
-- Grafana: НЕ ЗАПОЛНЕНО — provisioning, JSON дашборда и скриншот с данными.
+- Инструментализация /metrics и Prometheus: НЕ ЗАПОЛНЕНО — конфигурация и доступная цель сбора метрик со статусом UP.
+- Grafana: НЕ ЗАПОЛНЕНО — автоматическая загрузка конфигурации, JSON дашборда и скриншот с данными.
 - Locust: НЕ ЗАПОЛНЕНО — сценарий, параметры окружения, длительность и интенсивность.
 - Результаты нагрузки: НЕ ЗАПОЛНЕНО — RPS, ошибки, p50/p95/p99 и анализ метрик.
 
@@ -54,9 +54,9 @@ Digest: `sha256:10fc46e7d74076c6d22160d7037e9860ed99002f48f39baa2dbecfbe9eebab20
 и публикация по тегу с проверкой контейнера; автоматической доставки в отдельное
 тестовое окружение пока нет. ТЗ перечисляет её отдельным подпунктом 5.2.
 Платная инфраструктура не используется. Результаты и внешние ссылки не выдуманы.
-Локальные тесты выдали DeprecationWarning из Starlette по BlockingPortal AnyIO;
+Локальные тесты выдали предупреждение DeprecationWarning из Starlette по BlockingPortal AnyIO;
 проверки прошли, предупреждение не подавляется. В песочнице TestClient зависал;
 повторный запуск с разрешённым доступом завершился за 0.43 секунды.
 Docker Desktop установлен, но локальный Engine недоступен: WSL не установлен.
-Сборка проверяется на Linux runner Actions. Установка WSL требует отдельной
+Сборка проверяется в среде выполнения Linux в Actions. Установка WSL требует отдельной
 настройки Windows; локальный запуск контейнера пока не подтверждён.
