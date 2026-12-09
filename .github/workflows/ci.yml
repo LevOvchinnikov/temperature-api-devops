@@ -1,0 +1,89 @@
+name: CI
+on:
+  push:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install --require-hashes -r requirements-dev.txt
+      - run: python -m pip check
+      - run: python -m ruff check . --output-format=github
+      - run: python -m ruff format --check .
+      - run: python -m pytest -v --junitxml=test-results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: test-results.xml
+          if-no-files-found: ignore
+  image:
+    needs: checks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate release source and version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git fetch origin main
+          git merge-base --is-ancestor HEAD origin/main
+      - name: Image tags
+        id: meta
+        shell: bash
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "tags<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$image:sha-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "$image:$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            echo "$image:latest" >> "$GITHUB_OUTPUT"
+          fi
+          echo "EOF" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: temperature-api:verify
+      - name: Verify container before publication
+        shell: bash
+        run: |
+          test "$(docker image inspect temperature-api:verify --format '{{.Config.User}}')" = '10001:10001'
+          docker run -d --name api -p 8000:8000 temperature-api:verify
+          trap 'docker logs api; docker rm -f api' EXIT
+          curl --retry 20 --retry-all-errors --retry-max-time 40 --max-time 3 --retry-delay 1 --fail http://localhost:8000/health
+          curl --fail 'http://localhost:8000/convert?celsius=25' | python -c 'import json,sys; assert json.load(sys.stdin)["fahrenheit"] == 77'
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:8000/convert?celsius=bad')" = 422
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish verified image
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        shell: bash
+        run: |
+          while IFS= read -r tag; do
+            docker tag temperature-api:verify "$tag"
+            docker push "$tag"
+          done <<< "$TAGS"
+
+
