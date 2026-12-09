@@ -104,9 +104,8 @@ git switch main
 git pull --ff-only
 git tag -a v0.1.0 -m 'Release 0.1.0'
 git push origin v0.1.0
-# OWNER замените на владельца репозитория в нижнем регистре
-docker pull ghcr.io/OWNER/temperature-api-devops:v0.1.0
-docker run --rm -p 8000:8000 ghcr.io/OWNER/temperature-api-devops:v0.1.0
+docker pull ghcr.io/levovchinnikov/temperature-api-devops:v0.1.0
+docker run --rm -p 8000:8000 ghcr.io/levovchinnikov/temperature-api-devops:v0.1.0
 ```
 
 Публикация использует временный GITHUB_TOKEN с packages:write, PAT не нужен.
