@@ -1,0 +1,49 @@
+# HELP http_requests_total Общее количество обработанных HTTP-запросов.
+# TYPE http_requests_total counter
+http_requests_total{handler="/convert",method="GET",status="422"} 2084.0
+http_requests_total{handler="/convert",method="GET",status="200"} 15039.0
+http_requests_total{handler="/health",method="GET",status="200"} 4304.0
+# HELP http_requests_created Общее количество обработанных HTTP-запросов.
+# TYPE http_requests_created gauge
+http_requests_created{handler="/convert",method="GET",status="422"} 1.7968177549198194e+09
+http_requests_created{handler="/convert",method="GET",status="200"} 1.796817754922812e+09
+http_requests_created{handler="/health",method="GET",status="200"} 1.7968177549921315e+09
+# HELP http_request_duration_seconds Длительность обработки HTTP-запросов в секундах.
+# TYPE http_request_duration_seconds histogram
+http_request_duration_seconds_bucket{handler="/convert",le="0.001",method="GET"} 4072.0
+http_request_duration_seconds_bucket{handler="/convert",le="0.0025",method="GET"} 9811.0
+http_request_duration_seconds_bucket{handler="/convert",le="0.005",method="GET"} 14935.0
+http_request_duration_seconds_bucket{handler="/convert",le="0.01",method="GET"} 16881.0
+http_request_duration_seconds_bucket{handler="/convert",le="0.025",method="GET"} 17108.0
+http_request_duration_seconds_bucket{handler="/convert",le="0.05",method="GET"} 17123.0
+http_request_duration_seconds_bucket{handler="/convert",le="0.1",method="GET"} 17123.0
+http_request_duration_seconds_bucket{handler="/convert",le="0.25",method="GET"} 17123.0
+http_request_duration_seconds_bucket{handler="/convert",le="0.5",method="GET"} 17123.0
+http_request_duration_seconds_bucket{handler="/convert",le="1.0",method="GET"} 17123.0
+http_request_duration_seconds_bucket{handler="/convert",le="2.5",method="GET"} 17123.0
+http_request_duration_seconds_bucket{handler="/convert",le="5.0",method="GET"} 17123.0
+http_request_duration_seconds_bucket{handler="/convert",le="+Inf",method="GET"} 17123.0
+http_request_duration_seconds_count{handler="/convert",method="GET"} 17123.0
+http_request_duration_seconds_sum{handler="/convert",method="GET"} 46.64911239996218
+http_request_duration_seconds_bucket{handler="/health",le="0.001",method="GET"} 895.0
+http_request_duration_seconds_bucket{handler="/health",le="0.0025",method="GET"} 2266.0
+http_request_duration_seconds_bucket{handler="/health",le="0.005",method="GET"} 3667.0
+http_request_duration_seconds_bucket{handler="/health",le="0.01",method="GET"} 4236.0
+http_request_duration_seconds_bucket{handler="/health",le="0.025",method="GET"} 4301.0
+http_request_duration_seconds_bucket{handler="/health",le="0.05",method="GET"} 4304.0
+http_request_duration_seconds_bucket{handler="/health",le="0.1",method="GET"} 4304.0
+http_request_duration_seconds_bucket{handler="/health",le="0.25",method="GET"} 4304.0
+http_request_duration_seconds_bucket{handler="/health",le="0.5",method="GET"} 4304.0
+http_request_duration_seconds_bucket{handler="/health",le="1.0",method="GET"} 4304.0
+http_request_duration_seconds_bucket{handler="/health",le="2.5",method="GET"} 4304.0
+http_request_duration_seconds_bucket{handler="/health",le="5.0",method="GET"} 4304.0
+http_request_duration_seconds_bucket{handler="/health",le="+Inf",method="GET"} 4304.0
+http_request_duration_seconds_count{handler="/health",method="GET"} 4304.0
+http_request_duration_seconds_sum{handler="/health",method="GET"} 12.55355489997055
+# HELP http_request_duration_seconds_created Длительность обработки HTTP-запросов в секундах.
+# TYPE http_request_duration_seconds_created gauge
+http_request_duration_seconds_created{handler="/convert",method="GET"} 1.7968177549198194e+09
+http_request_duration_seconds_created{handler="/health",method="GET"} 1.7968177549921315e+09
+# HELP http_requests_in_progress Количество HTTP-запросов, находящихся в обработке.
+# TYPE http_requests_in_progress gauge
+http_requests_in_progress{method="GET"} 0.0
