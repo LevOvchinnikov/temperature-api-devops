@@ -1,0 +1,6 @@
+{
+  "VirtualizationFirmwareEnabled": true,
+  "HypervisorPresent": false,
+  "ComponentServicingRebootPending": true,
+  "WindowsUpdateRebootRequired": false
+}
