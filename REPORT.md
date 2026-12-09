@@ -73,8 +73,21 @@ Docker Desktop и повторить команды Docker из README.
 по-прежнему сообщала `HypervisorPresent = False`. Для текущей загрузочной
 записи явно задан автозапуск гипервизора `hypervisorlaunchtype Auto`:
 [результат настройки](docs/evidence/hypervisor-autostart.txt).
-Настройка выполнена успешно; для её применения требуется повторная
-перезагрузка. Работа гипервизора и локального Docker после неё ещё не проверена.
+Настройка выполнена успешно. После повторной перезагрузки подтверждено
+`HypervisorPresent = True`, но WSL и Docker всё ещё сообщают о недоступности
+VirtualMachinePlatform. Компонент отмечен как включённый; служба `vmcompute`
+и файл `vmcompute.exe` отсутствуют:
+[состояние компонентов и служб](docs/evidence/windows-after-restart.txt),
+[текущая диагностика](docs/evidence/windows-current-status.json).
+Повторное включение компонента со всеми зависимостями вернуло
+`RestartNeeded = True`: [результат](docs/evidence/virtual-machine-platform-enable.txt).
+Локальный запуск Docker пока не подтверждён.
+Проверка `DISM /Online /Cleanup-Image /ScanHealth` завершилась успешно:
+повреждение хранилища компонентов не обнаружено
+([полный вывод](docs/evidence/windows-component-scan.txt)).
+Восстановление хранилища не выполнялось. Следующий шаг — применить ожидающую
+перезагрузку после включения VirtualMachinePlatform со всеми зависимостями,
+затем повторно проверить наличие службы `vmcompute` и запуск Docker.
 Основание настройки: [устранение неполадок WSL — Microsoft](https://learn.microsoft.com/en-us/windows/wsl/troubleshooting).
 Сборка и запуск контейнера уже проверены в среде Linux в Actions;
 локальный запуск контейнера пока не подтверждён.
