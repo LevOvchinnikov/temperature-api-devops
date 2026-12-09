@@ -4,7 +4,7 @@
 
 Моя реализация опубликована, CI проверен, релиз v0.1.0 выпущен в GHCR.
 Анонимное получение манифеста подтверждено HTTP 200 и контрольной суммой.
-Разделы напарника и снимок настроек Secrets ещё не заполнены;
+Разделы напарника ещё не заполнены;
 весь командный проект пока не завершён.
 
 ## Архитектура и вклад
@@ -23,7 +23,7 @@ API не хранит данные; конвертация выполняетс�
 |---|---|
 | Публичный Git | [LevOvchinnikov/temperature-api-devops](https://github.com/LevOvchinnikov/temperature-api-devops) |
 | Ветки и коммиты | [PR реализации](https://github.com/LevOvchinnikov/temperature-api-devops/pull/1), main и feature/ci-cd |
-| Секреты | [.gitignore](.gitignore), [ограниченная проверка истории](docs/evidence/secret-scan.txt); снимок Settings → Secrets НЕ ЗАПОЛНЕН; полный аудит истории не заявляется |
+| Секреты | [.gitignore](.gitignore), [ограниченная проверка истории](docs/evidence/secret-scan.txt), [снимок Settings → Secrets](docs/evidence/secrets-settings.png). Пользовательские секреты репозитория и окружений отсутствуют; полный аудит истории не заявляется |
 | Запуск и два эндпоинта | [Команды и ожидаемые ответы](README.md#проверка-http), [код](app/main.py), [фактические HTTP-ответы](docs/evidence/local-http.txt): 200, 200, 422, /docs 200 |
 | Тесты | [Сценарии](tests/test_api.py); [JUnit](docs/evidence/local-tests.xml): 15 успешных тестов, 9 декабря 2026; Python 3.12.10, Windows |
 | Статический анализ | [Конфигурация Ruff](pyproject.toml); [локальный вывод](docs/evidence/local-quality.txt): pip check, Ruff check и format прошли |
@@ -35,6 +35,10 @@ API не хранит данные; конвертация выполняетс�
 
 Образ: `ghcr.io/levovchinnikov/temperature-api-devops:v0.1.0`.
 Контрольная сумма образа: `sha256:10fc46e7d74076c6d22160d7037e9860ed99002f48f39baa2dbecfbe9eebab20`.
+Снимок настроек Secrets сделан 9 декабря 2026 года. Обрезаны только панели
+браузера с посторонними вкладками; содержимое страницы не изменялось.
+Отсутствие пользовательских секретов не мешает публикации: GitHub Actions
+выдаёт временный `GITHUB_TOKEN` для задания с разрешением `packages: write`.
 В релизном процессе CI запускался собранный образ перед публикацией; анонимное
 получение манифеста из GHCR проверено отдельно. Локальный docker pull/run
 на Windows ещё не выполнен из-за отсутствия работающих WSL и Docker Engine.
