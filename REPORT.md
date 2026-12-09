@@ -20,7 +20,7 @@ API не хранит данные; конвертация выполняетс�
 
 | Требование ТЗ | Доказательство и состояние |
 |---|---|
-| Публичный Git | НЕ ЗАПОЛНЕНО: URL репозитория после подтверждения публикации |
+| Публичный Git | [LevOvchinnikov/temperature-api-devops](https://github.com/LevOvchinnikov/temperature-api-devops) |
 | Ветки и коммиты | Локальные main и feature/ci-cd; URL PR ещё отсутствует |
 | Секреты | [.gitignore](.gitignore); снимок Settings → Secrets НЕ ЗАПОЛНЕН; полный аудит истории не заявляется |
 | Запуск и два эндпоинта | [Команды и ожидаемые ответы](README.md#проверка-http), [код](app/main.py), [фактические HTTP-ответы](docs/evidence/local-http.txt): 200, 200, 422, /docs 200 |
