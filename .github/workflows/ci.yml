@@ -66,7 +66,7 @@ jobs:
           test "$(docker image inspect temperature-api:verify --format '{{.Config.User}}')" = '10001:10001'
           docker run -d --name api -p 8000:8000 temperature-api:verify
           trap 'docker logs api; docker rm -f api' EXIT
-          curl --retry 20 --retry-connrefused --retry-delay 1 --fail http://localhost:8000/health
+          curl --retry 20 --retry-all-errors --retry-max-time 40 --max-time 3 --retry-delay 1 --fail http://localhost:8000/health
           curl --fail 'http://localhost:8000/convert?celsius=25' | python -c 'import json,sys; assert json.load(sys.stdin)["fahrenheit"] == 77'
           test "$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:8000/convert?celsius=bad')" = 422
       - uses: docker/login-action@v3
@@ -85,4 +85,5 @@ jobs:
             docker tag temperature-api:verify "$tag"
             docker push "$tag"
           done <<< "$TAGS"
+
 
