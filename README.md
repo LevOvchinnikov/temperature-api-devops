@@ -40,7 +40,7 @@ curl.exe -i "http://localhost:8000/convert?celsius=abc"
 | UVICORN_PORT | 8000 в Docker | Порт сервера |
 | UVICORN_LOG_LEVEL | info | Уровень журнала |
 
-Пример: `$env:APP_NAME = 'My Temperature API'`. `.env.example` — справочник;
+Пример: `$env:APP_NAME = 'Мой API температуры'`. `.env.example` — справочник;
 локальный запуск не загружает .env автоматически. В Docker передайте `--env-file .env`
 после копирования примера; секреты приложению не нужны.
 
@@ -54,7 +54,7 @@ curl.exe -i "http://localhost:8000/convert?celsius=abc"
 ```
 
 Файлы `.in` содержат прямые зависимости; `.txt` фиксируют все версии и SHA256.
-Обновляйте оба lock-файла на Python 3.12 через pip-tools 7.4.1:
+Обновляйте оба файла фиксации зависимостей на Python 3.12 через pip-tools 7.4.1:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install pip-tools==7.4.1
@@ -62,13 +62,13 @@ curl.exe -i "http://localhost:8000/convert?celsius=abc"
 .\.venv\Scripts\pip-compile.exe --generate-hashes --strip-extras -o requirements-dev.txt requirements-dev.in
 ```
 
-После обновления выполните проверки. Python base image закреплён по версии;
+После обновления выполните проверки. Базовый образ Python закреплён по версии;
 тег Docker и теги Actions могут обновляться владельцами, поэтому это не гарантия
-побитовой идентичности. Релизный digest GHCR следует сохранить в отчёте.
+побитовой идентичности. Контрольную сумму релизного образа GHCR следует сохранить в отчёте.
 
 ## Docker
 
-Требуется запущенный Docker Desktop с Linux containers или Docker Engine.
+Требуется запущенный Docker Desktop с контейнерами Linux или Docker Engine.
 
 ```powershell
 docker build -t temperature-api:0.1.0 .
@@ -89,11 +89,11 @@ Compose, /metrics, Prometheus, Grafana и Locust добавляет напарн
 
 `.github/workflows/ci.yml` запускается при каждом push и PR в main.
 Проверки: установка с хешами, pip check, Ruff, форматирование и Pytest.
-JUnit сохраняется в Actions artifacts. Затем Docker job собирает образ,
+JUnit сохраняется в артефактах Actions. Затем задание Docker собирает образ,
 проверяет UID, /health, /convert и ошибочный запрос.
 PR и рабочие ветки проходят сборку без публикации.
-Push в main публикует `sha-<полный commit SHA>`.
-Push тега `vX.Y.Z` публикует `vX.Y.Z`, `latest` и SHA после проверок;
+Отправка коммита в main публикует `sha-<полный SHA коммита>`.
+Отправка тега `vX.Y.Z` публикует `vX.Y.Z`, `latest` и SHA после проверок;
 релизный коммит должен входить в main. `latest` означает последний опубликованный
 релиз; не выпускайте старую версию после новой.
 
@@ -102,23 +102,22 @@ Push тега `vX.Y.Z` публикует `vX.Y.Z`, `latest` и SHA после �
 ```powershell
 git switch main
 git pull --ff-only
-git tag -a v0.1.0 -m 'Release 0.1.0'
+git tag -a v0.1.0 -m 'Релиз 0.1.0'
 git push origin v0.1.0
-# OWNER замените на владельца репозитория в нижнем регистре
-docker pull ghcr.io/OWNER/temperature-api-devops:v0.1.0
-docker run --rm -p 8000:8000 ghcr.io/OWNER/temperature-api-devops:v0.1.0
+docker pull ghcr.io/levovchinnikov/temperature-api-devops:v0.1.0
+docker run --rm -p 8000:8000 ghcr.io/levovchinnikov/temperature-api-devops:v0.1.0
 ```
 
 Публикация использует временный GITHUB_TOKEN с packages:write, PAT не нужен.
-После первого push образа проверьте видимость пакета: GHCR → Package settings →
-Change visibility → Public, чтобы преподаватель мог скачивать без входа.
+После первой публикации образа проверьте видимость пакета: GHCR → настройки пакета (Package settings) →
+изменение видимости (Change visibility) → публичный доступ (Public), чтобы преподаватель мог скачивать без входа.
 Успешная публикация сама по себе не подтверждает публичность пакета.
 
 ## Демонстрация ошибки CI
 
 В отдельной ветке `demo/ci-failure` добавьте `tests/test_ci_failure.py` с тестом
-`def test_demonstration(): assert 1 == 2, "Intentional CI failure"` и отправьте ветку.
-Откройте draft PR в main, сохраните ссылку на красный запуск в REPORT.md,
+`def test_demonstration(): assert 1 == 2, "Намеренная ошибка CI"` и отправьте ветку.
+Откройте черновик PR в main, сохраните ссылку на красный запуск в REPORT.md,
 закройте PR без слияния. Основная ветка останется рабочей.
 Публикация образа при ошибке блокируется `needs: checks`.
 

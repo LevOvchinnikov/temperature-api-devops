@@ -1,0 +1,1 @@
+Anonymous manifest HTTP: 200 Digest: sha256:10fc46e7d74076c6d22160d7037e9860ed99002f48f39baa2dbecfbe9eebab20 Tag: v0.1.0
