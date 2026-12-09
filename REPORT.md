@@ -2,8 +2,8 @@
 
 ## Статус
 
-Локальная реализация подготовлена. Публичный репозиторий, реальные запуски
-Actions и GHCR ещё не подтверждены. Незавершённые пункты указаны ниже;
+Локальная реализация подготовлена, публичный репозиторий создан. Проверки Python
+и сборка Docker в Actions выполнены; релиз GHCR ещё не подтверждён. Незавершённые пункты указаны ниже;
 этот документ не является утверждением о выполнении всего проекта.
 
 ## Архитектура и вклад
@@ -21,14 +21,14 @@ API не хранит данные; конвертация выполняетс�
 | Требование ТЗ | Доказательство и состояние |
 |---|---|
 | Публичный Git | [LevOvchinnikov/temperature-api-devops](https://github.com/LevOvchinnikov/temperature-api-devops) |
-| Ветки и коммиты | Локальные main и feature/ci-cd; URL PR ещё отсутствует |
+| Ветки и коммиты | [PR реализации](https://github.com/LevOvchinnikov/temperature-api-devops/pull/1), main и feature/ci-cd |
 | Секреты | [.gitignore](.gitignore); снимок Settings → Secrets НЕ ЗАПОЛНЕН; полный аудит истории не заявляется |
 | Запуск и два эндпоинта | [Команды и ожидаемые ответы](README.md#проверка-http), [код](app/main.py), [фактические HTTP-ответы](docs/evidence/local-http.txt): 200, 200, 422, /docs 200 |
 | Тесты | [Сценарии](tests/test_api.py); [JUnit](docs/evidence/local-tests.xml): 15 passed, 9 декабря 2026; Python 3.12.10, Windows |
 | Статический анализ | [Конфигурация Ruff](pyproject.toml); [локальный вывод](docs/evidence/local-quality.txt): pip check, Ruff check и format прошли |
-| CI push/PR | [Workflow](.github/workflows/ci.yml); URL зелёного запуска НЕ ЗАПОЛНЕН |
-| Неуспешный CI | [Инструкция](README.md#демонстрация-ошибки-ci); URL красного запуска НЕ ЗАПОЛНЕН |
-| Docker и непривилегированный пользователь | [Dockerfile](Dockerfile); фактическая сборка пока не подтверждена |
+| CI push/PR | [Workflow](.github/workflows/ci.yml); [зелёный PR CI](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289092768) |
+| Неуспешный CI | [Красный запуск Pytest](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289104023): 1 failed, 15 passed; image job пропущен. [PR №2](https://github.com/LevOvchinnikov/temperature-api-devops/pull/2) закрыт без слияния |
+| Docker и непривилегированный пользователь | [Dockerfile](Dockerfile); [успешная сборка, UID и HTTP smoke](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289092768) |
 | GHCR и версия исходников | Workflow задаёт sha-, vX.Y.Z и latest; ссылка на пакет и digest НЕ ЗАПОЛНЕНЫ |
 | Расширение 5.2 | Workflow реагирует на Git-теги; реальный запуск по тегу НЕ ЗАПОЛНЕН |
 
@@ -50,3 +50,6 @@ API не хранит данные; конвертация выполняетс�
 Локальные тесты выдали DeprecationWarning из Starlette по BlockingPortal AnyIO;
 проверки прошли, предупреждение не подавляется. В песочнице TestClient зависал;
 повторный запуск с разрешённым доступом завершился за 0.43 секунды.
+Docker Desktop установлен, но локальный Engine недоступен: WSL не установлен.
+Сборка проверяется на Linux runner Actions. Установка WSL требует отдельной
+настройки Windows; локальный запуск контейнера пока не подтверждён.

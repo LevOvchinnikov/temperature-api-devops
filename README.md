@@ -117,7 +117,7 @@ Change visibility → Public, чтобы преподаватель мог ск�
 ## Демонстрация ошибки CI
 
 В отдельной ветке `demo/ci-failure` добавьте `tests/test_ci_failure.py` с тестом
-`def test_demonstration(): assert False, 'Intentional CI failure'` и отправьте ветку.
+`def test_demonstration(): assert 1 == 2, "Intentional CI failure"` и отправьте ветку.
 Откройте draft PR в main, сохраните ссылку на красный запуск в REPORT.md,
 закройте PR без слияния. Основная ветка останется рабочей.
 Публикация образа при ошибке блокируется `needs: checks`.
