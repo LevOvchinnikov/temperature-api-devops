@@ -75,6 +75,26 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Скачивание и запуск опубликованного релиза v0.1.0
+        env:
+          RELEASE_IMAGE: ghcr.io/levovchinnikov/temperature-api-devops:v0.1.0
+        shell: bash
+        run: |
+          mkdir -p evidence
+          docker pull "$RELEASE_IMAGE" | tee evidence/ghcr-run.txt
+          docker image inspect "$RELEASE_IMAGE" --format '{{json .RepoDigests}}' | tee -a evidence/ghcr-run.txt
+          test "$(docker image inspect "$RELEASE_IMAGE" --format '{{.Config.User}}')" = '10001:10001'
+          docker run -d --name release-api -p 127.0.0.1:8001:8000 "$RELEASE_IMAGE"
+          trap 'docker logs release-api; docker rm -f release-api' EXIT
+          curl --retry 20 --retry-all-errors --retry-max-time 40 --max-time 3 --retry-delay 1 --fail http://localhost:8001/health | tee -a evidence/ghcr-run.txt
+          curl --fail 'http://localhost:8001/convert?celsius=25' | tee -a evidence/ghcr-run.txt | python -c 'import json,sys; assert json.load(sys.stdin)["fahrenheit"] == 77'
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://localhost:8001/convert?celsius=bad')" = 422
+          curl --fail -o /dev/null http://localhost:8001/docs
+          echo 'Проверены: UID 10001:10001; /health 200; /convert 77°F; неверный ввод 422; /docs 200.' | tee -a evidence/ghcr-run.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docker-release-check
+          path: evidence/ghcr-run.txt
       - name: Публикация проверенного образа
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         env:
