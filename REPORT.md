@@ -23,7 +23,7 @@ API не хранит данные; конвертация выполняетс�
 | Публичный Git | НЕ ЗАПОЛНЕНО: URL репозитория после подтверждения публикации |
 | Ветки и коммиты | Локальные main и feature/ci-cd; URL PR ещё отсутствует |
 | Секреты | [.gitignore](.gitignore); снимок Settings → Secrets НЕ ЗАПОЛНЕН; полный аудит истории не заявляется |
-| Запуск и два эндпоинта | [Команды и ожидаемые ответы](README.md#проверка-http), [код](app/main.py) |
+| Запуск и два эндпоинта | [Команды и ожидаемые ответы](README.md#проверка-http), [код](app/main.py), [фактические HTTP-ответы](docs/evidence/local-http.txt): 200, 200, 422, /docs 200 |
 | Тесты | [Сценарии](tests/test_api.py); [JUnit](docs/evidence/local-tests.xml): 15 passed, 9 декабря 2026; Python 3.12.10, Windows |
 | Статический анализ | [Конфигурация Ruff](pyproject.toml); [локальный вывод](docs/evidence/local-quality.txt): pip check, Ruff check и format прошли |
 | CI push/PR | [Workflow](.github/workflows/ci.yml); URL зелёного запуска НЕ ЗАПОЛНЕН |

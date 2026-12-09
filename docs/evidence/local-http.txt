@@ -1,0 +1,4 @@
+/health -> 200 {"status":"ok"}
+/convert?celsius=25 -> 200 {"celsius":25.0,"fahrenheit":77.0}
+/convert?celsius=abc -> 422 {"detail":[{"type":"float_parsing","loc":["query","celsius"],"msg":"Input should be a valid number, unable to parse string as a number","input":"abc"}]}
+/docs -> 200
