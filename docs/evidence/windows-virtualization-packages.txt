@@ -1,0 +1,42 @@
+﻿
+FeatureName                             State   
+-----------                             -----   
+VirtualMachinePlatform                  Enabled 
+HypervisorPlatform                      Disabled
+Microsoft-Windows-Subsystem-Linux       Enabled 
+Microsoft-Hyper-V-All                   Enabled 
+Microsoft-Hyper-V                       Enabled 
+Microsoft-Hyper-V-Tools-All             Enabled 
+Microsoft-Hyper-V-Management-PowerShell Enabled 
+Microsoft-Hyper-V-Hypervisor            Enabled 
+Microsoft-Hyper-V-Services              Enabled 
+Microsoft-Hyper-V-Management-Clients    Enabled 
+
+
+
+Name                                                                                           
+----                                                                                           
+amd64_hyperv-compute-guestcomputeservice_31bf3856ad364e35_10.0.26100.9278_none_2962d2e2c2d88ad4
+amd64_hyperv-compute-guestcomputeservice_31bf3856ad364e35_10.0.26100.9711_none_29276102c305cb18
+amd64_hyperv-compute-guestcomputeservice_31bf3856ad364e35_10.0.26100.9818_none_291bf19ec30e9a70
+
+Cистема DISM
+Версия: 10.0.26100.9549
+
+Версия образа: 10.0.26300.9974
+
+Сведения о функции:
+
+Имя функции : VirtualMachinePlatform
+Отображаемое имя : Платформа виртуальной машины
+Описание : Включает поддержку платформы для виртуальных машин
+Требуется перезагрузка : Possible
+Состояние : Включен
+
+Другие свойства:
+
+(другие свойства не найдены)
+
+Операция успешно завершена.
+
+

@@ -1,0 +1,7 @@
+{
+  "HypervisorPresent": true,
+  "VirtualizationFirmwareEnabled": false,
+  "VmcomputeServiceRegistered": false,
+  "VmcomputeBinaryPresent": false,
+  "ComponentServicingRebootPending": true
+}

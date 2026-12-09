@@ -1,0 +1,42 @@
+v0.1.0: Pulling from levovchinnikov/temperature-api-devops
+3dae71ba6b94: Pulling fs layer
+be1274d3cce0: Pulling fs layer
+8991c9200d62: Pulling fs layer
+7a1cb8b88221: Pulling fs layer
+a1cdb0bf4839: Pulling fs layer
+1eab30fbbac1: Pulling fs layer
+8e4e54eb9956: Pulling fs layer
+017402040c62: Pulling fs layer
+1eab30fbbac1: Waiting
+8e4e54eb9956: Waiting
+017402040c62: Waiting
+7a1cb8b88221: Waiting
+a1cdb0bf4839: Waiting
+be1274d3cce0: Verifying Checksum
+be1274d3cce0: Download complete
+8991c9200d62: Verifying Checksum
+8991c9200d62: Download complete
+3dae71ba6b94: Verifying Checksum
+3dae71ba6b94: Download complete
+7a1cb8b88221: Download complete
+a1cdb0bf4839: Verifying Checksum
+a1cdb0bf4839: Download complete
+1eab30fbbac1: Verifying Checksum
+1eab30fbbac1: Download complete
+8e4e54eb9956: Verifying Checksum
+8e4e54eb9956: Download complete
+017402040c62: Verifying Checksum
+017402040c62: Download complete
+3dae71ba6b94: Pull complete
+be1274d3cce0: Pull complete
+8991c9200d62: Pull complete
+7a1cb8b88221: Pull complete
+a1cdb0bf4839: Pull complete
+1eab30fbbac1: Pull complete
+8e4e54eb9956: Pull complete
+017402040c62: Pull complete
+Digest: sha256:10fc46e7d74076c6d22160d7037e9860ed99002f48f39baa2dbecfbe9eebab20
+Status: Downloaded newer image for ghcr.io/levovchinnikov/temperature-api-devops:v0.1.0
+ghcr.io/levovchinnikov/temperature-api-devops:v0.1.0
+["ghcr.io/levovchinnikov/temperature-api-devops@sha256:10fc46e7d74076c6d22160d7037e9860ed99002f48f39baa2dbecfbe9eebab20"]
+{"status":"ok"}{"celsius":25.0,"fahrenheit":77.0}Проверены: UID 10001:10001; /health 200; /convert 77°F; неверный ввод 422; /docs 200.
