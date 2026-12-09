@@ -1,0 +1,74 @@
+{
+  "tool": "Locust 2.32.6",
+  "date": "2026-12-09",
+  "target_host": "http://127.0.0.1:8000",
+  "duration_seconds": 60,
+  "concurrent_users": 50,
+  "spawn_rate_users_per_sec": 10,
+  "wait_time_seconds": "0.05..0.20",
+  "aggregated": {
+    "total_requests": 21424,
+    "failed_requests": 0,
+    "error_rate_percent": 0.0,
+    "server_5xx_errors": 0,
+    "validation_422_responses": 2084,
+    "requests_per_second_avg": 361.18,
+    "requests_per_second_peak_plateau": 372.7,
+    "response_time_ms": {
+      "avg": 5.64,
+      "min": 0.99,
+      "p50": 5,
+      "p90": 10,
+      "p95": 12,
+      "p99": 21,
+      "max": 48.44
+    }
+  },
+  "scenarios": [
+    {
+      "method": "GET",
+      "name": "/convert [200 valid]",
+      "weight": 7,
+      "requests": 15037,
+      "failures": 0,
+      "rps": 253.51,
+      "avg_ms": 5.88,
+      "p50_ms": 5,
+      "p95_ms": 12,
+      "p99_ms": 22
+    },
+    {
+      "method": "GET",
+      "name": "/health",
+      "weight": 2,
+      "requests": 4303,
+      "failures": 0,
+      "rps": 72.54,
+      "avg_ms": 5.79,
+      "p50_ms": 5,
+      "p95_ms": 12,
+      "p99_ms": 20
+    },
+    {
+      "method": "GET",
+      "name": "/convert [422 validation]",
+      "weight": 1,
+      "requests": 2084,
+      "failures": 0,
+      "rps": 35.13,
+      "avg_ms": 3.57,
+      "p50_ms": 3,
+      "p95_ms": 7,
+      "p99_ms": 10
+    }
+  ],
+  "prometheus_correlation": {
+    "http_requests_total_sum": 21427,
+    "convert_200_total": 15039,
+    "convert_422_total": 2084,
+    "health_200_total": 4304,
+    "server_side_avg_duration_ms": 2.76,
+    "grafana_peak_rps": 375.0,
+    "availability_up": 1
+  }
+}

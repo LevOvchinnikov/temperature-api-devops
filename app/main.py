@@ -6,6 +6,8 @@ from typing import Annotated
 from fastapi import FastAPI, Query
 from pydantic import BaseModel
 
+from app.metrics import instrument_app
+
 
 class Conversion(BaseModel):
     celsius: float
@@ -31,6 +33,7 @@ def create_app() -> FastAPI:
     ) -> Conversion:
         return Conversion(celsius=celsius, fahrenheit=celsius * 9 / 5 + 32)
 
+    instrument_app(application)
     return application
 
 

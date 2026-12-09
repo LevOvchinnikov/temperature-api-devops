@@ -1,7 +1,7 @@
 # Temperature API
 
 Учебный REST API на Python 3.12 и FastAPI. Цель проекта — воспроизводимый
-DevOps-процесс: Git → Ruff/Pytest → Docker → GHCR.
+DevOps-процесс: Git → Ruff/Pytest → Docker/Compose → GHCR → Prometheus/Grafana → Locust.
 
 ## Локальный запуск
 
@@ -25,6 +25,8 @@ curl.exe -f "http://localhost:8000/convert?celsius=25"
 # {"celsius":25.0,"fahrenheit":77.0}
 curl.exe -i "http://localhost:8000/convert?celsius=abc"
 # HTTP 422, JSON detail с описанием ошибки
+curl.exe -f http://localhost:8000/metrics
+# Метрики Prometheus: http_requests_total, http_request_duration_seconds, http_requests_in_progress
 ```
 
 Документация: http://localhost:8000/docs. Температура обязательна, конечна,
@@ -81,9 +83,45 @@ docker rm -f temperature-api
 ```
 
 Контейнер запускается с UID/GID 10001, имеет HEALTHCHECK и слушает порт 8000.
-Compose, /metrics, Prometheus, Grafana и Locust добавляет напарник;
-запуск `docker compose up -d --build` станет доступен после его PR.
-До этого обязательная часть проекта по Compose и мониторингу не завершена.
+
+## Docker Compose и мониторинг (Prometheus + Grafana)
+
+Запуск всей инфраструктуры (`api`, `prometheus`, `grafana`) выполняется одной командой из корня репозитория:
+
+```powershell
+docker compose up -d
+```
+
+При первом запуске образ `api` собирается автоматически из `Dockerfile` (при повторной сборке после правки кода используйте `docker compose up -d --build`).
+
+| Сервис | Адрес | Назначение |
+|---|---|---|
+| FastAPI (`api`) | http://localhost:8000 | REST API (`/health`, `/convert`, `/metrics`, `/docs`) |
+| Prometheus | http://localhost:9090 | Сбор метрик с `api:8000/metrics` каждые 5 с (цели: `/targets`) |
+| Grafana | http://localhost:3000 | Дашборд `Temperature API — Мониторинг` (автоподключение через provisioning) |
+
+Источник данных `Prometheus` ([datasources/prometheus.yml](monitoring/grafana/provisioning/datasources/prometheus.yml)) и дашборд ([temperature-api.json](monitoring/grafana/dashboards/temperature-api.json)) загружаются автоматически при старте Grafana. Анонимный просмотр дашборда включён в роли `Viewer`; учётные данные администратора по умолчанию для локального стенда — `admin` / `admin` (переопределяются через `GRAFANA_ADMIN_USER` и `GRAFANA_ADMIN_PASSWORD`).
+
+Проверка и остановка стека:
+
+```powershell
+docker compose ps
+curl.exe -f http://localhost:8000/health
+curl.exe -f http://localhost:8000/metrics
+docker compose down
+```
+
+## Нагрузочное тестирование (Locust)
+
+Зависимость `locust` вынесена в [load_tests/requirements.txt](load_tests/requirements.txt), чтобы платформозависимые пакеты генератора нагрузки не попадали в рабочий контейнер и Linux-окружение CI с `--require-hashes`.
+
+```powershell
+py -3.12 -m venv .venv-load
+.\.venv-load\Scripts\python.exe -m pip install -r load_tests/requirements.txt
+.\.venv-load\Scripts\locust.exe -f load_tests/locustfile.py --host http://localhost:8000 --headless -u 50 -r 10 -t 60s --csv load_tests/results/locust --html load_tests/results/locust_report.html
+```
+
+Для запуска с интерактивным веб-интерфейсом (`http://localhost:8089`) уберите флаг `--headless`. Сценарий [load_tests/locustfile.py](load_tests/locustfile.py) проверяет `GET /convert` на валидных значениях (вес 7), `GET /health` (вес 2) и контроль ошибок валидации `HTTP 422` на некорректном вводе (вес 1).
 
 ## CI и публикация
 
