@@ -13,8 +13,16 @@
 6. GHCR получает только проверенный контейнер. Версия vX.Y.Z нужна для релиза,
    sha- связывает образ с кодом, latest указывает на последний опубликованный релиз.
 7. GITHUB_TOKEN выдаётся на время job; пароль в исходниках не требуется.
-8. Моя часть: API, проверки, Docker, CI/CD. Напарник показывает Compose,
-   Prometheus, Grafana и нагрузку. Незавершённые пункты честно отмечены в REPORT.
+8. Моя часть (первый участник): API, проверки, Docker, CI/CD. Второй участник показывает Compose,
+   Prometheus, Grafana и нагрузку.
 
-Открыть перед защитой: REPORT со ссылками, зелёный Actions, красный Actions,
-GHCR с тегами, терминал с curl. Не заявлять выполнение пунктов без доказательств.
+## Часть второго участника (Docker Compose, мониторинг и нагрузочное тестирование)
+
+1. **Docker Compose (`docker-compose.yml`):** команда `docker compose up -d` поднимает три контейнера в общей сети: `api` (`:8000`), `prometheus` (`:9090`) и `grafana` (`:3000`). `prometheus` ждёт прохождения `HEALTHCHECK` у `api` (`condition: service_healthy`), переменные окружения передают конфигурацию без зашитых секретов.
+2. **Инструментализация (`app/metrics.py`):** middleware FastAPI замеряет каждый запрос и отдаёт метрики на `GET /metrics` через `prometheus-client`: счётчик `http_requests_total{method, handler, status}`, гистограмму задержек `http_request_duration_seconds` и `http_requests_in_progress`. Сам `/metrics` исключён из подсчёта, неизвестные URL сводятся к `handler="unmatched"`.
+3. **Prometheus и Grafana Provisioning:** Prometheus опрашивает `/metrics` каждые 5 секунд. Grafana при старте автоматически подхватывает источник данных (`monitoring/grafana/provisioning/datasources/prometheus.yml`) и JSON-дашборд (`monitoring/grafana/dashboards/temperature-api.json`) без ручной настройки через UI.
+4. **Пять показателей дашборда:** доступность (`up{job="temperature-api"}` = `UP`, `100%`), общее количество запросов, интенсивность (`rate(http_requests_total[...])`), время ответа (`avg`, `p50`, `p95` через `histogram_quantile`) и ошибки (отдельно серверные `5xx` = `0%` и валидационные `4xx` / `422`).
+5. **Нагрузочное тестирование (`load_tests/locustfile.py`):** 50 пользователей, набор 10/с, длительность 60 с. Сценарии: валидный `/convert` (вес 7), `/health` (вес 2), невалидный `/convert` с проверкой кода `422` (вес 1).
+6. **Результаты и сопоставление:** `21 424` запроса за 60 с, `361,18 RPS` в среднем (`372,7 RPS` на плато, `375 req/s` пик в Grafana), `0%` ошибок сервиса (`5xx = 0`), среднее время ответа в Locust `5,64 мс` (`p95 = 12 мс`), чистое серверное время в FastAPI по Prometheus — `2,76 мс` (`p95 ≈ 8,5–9,9 мс`). Разница ~2,5–3 мс — клиентский стек HTTP в Locust.
+
+Открыть перед защитой: `REPORT.md` со ссылками, зелёный Actions (основной CI и проверка Docker Compose), красный Actions, GHCR с тегами, скриншоты Grafana / Prometheus / Locust в `screenshots/`, терминал с `curl`. Не заявлять выполнение пунктов без доказательств.
