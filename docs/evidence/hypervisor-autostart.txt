@@ -1,0 +1,5 @@
+﻿Операция успешно завершена.
+
+hypervisorlaunchtype    Auto
+
+
