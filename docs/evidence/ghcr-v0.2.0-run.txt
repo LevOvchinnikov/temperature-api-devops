@@ -1,0 +1,6 @@
+sha-44c8103e022c3a10589be355b4b93281557158e5: Pulling from levovchinnikov/temperature-api-devops
+Digest: sha256:778d356c98a851ed3987adf898ed6121bb9b43a3c2ae9ff16277bf18154431fc
+Status: Image is up to date for ghcr.io/levovchinnikov/temperature-api-devops:sha-44c8103e022c3a10589be355b4b93281557158e5
+ghcr.io/levovchinnikov/temperature-api-devops:sha-44c8103e022c3a10589be355b4b93281557158e5
+["ghcr.io/levovchinnikov/temperature-api-devops@sha256:778d356c98a851ed3987adf898ed6121bb9b43a3c2ae9ff16277bf18154431fc"]
+{"status":"ok"}{"celsius":25.0,"fahrenheit":77.0}Проверены: UID 10001:10001; /health 200; /convert 77°F; неверный ввод 422; /docs 200.

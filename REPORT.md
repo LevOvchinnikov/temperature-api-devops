@@ -2,7 +2,7 @@
 
 ## Статус
 
-Моя реализация опубликована, CI проверен, релиз v0.1.0 выпущен в GHCR.
+Моя реализация опубликована, CI проверен, релиз v0.2.0 с мониторингом выпущен в GHCR.
 Анонимное получение манифеста подтверждено HTTP 200 и контрольной суммой.
 Скачивание и запуск опубликованного релиза подтверждены в GitHub Actions.
 Разделы второго участника (Docker Compose, `/metrics`, Prometheus, Grafana, Locust и анализ нагрузки) выполнены и документированы ниже.
@@ -25,19 +25,19 @@ API не хранит данные; конвертация выполняетс�
 | Ветки и коммиты | [PR первого участника](https://github.com/LevOvchinnikov/temperature-api-devops/pull/1) (`feature/ci-cd`), [PR второго участника](https://github.com/LevOvchinnikov/temperature-api-devops/pull/6) (`feature/monitoring`) и `main` |
 | Секреты | [.gitignore](.gitignore), [ограниченная проверка истории](docs/evidence/secret-scan.txt), [снимок Settings → Secrets](docs/evidence/secrets-settings.png). Пользовательские секреты репозитория и окружений отсутствуют; полный аудит истории не заявляется |
 | Запуск и два эндпоинта | [Команды и ожидаемые ответы](README.md#проверка-http), [код](app/main.py), [фактические HTTP-ответы](docs/evidence/local-http.txt): 200, 200, 422, /docs 200 |
-| Тесты | [Сценарии](tests/test_api.py); [JUnit](docs/evidence/local-tests.xml): 15 успешных тестов, 9 декабря 2026; Python 3.12.10, Windows |
+| Тесты | [Финальный CI: 17 успешных тестов](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/49630494383); [ранний локальный JUnit с 15 тестами](docs/evidence/local-tests.xml) — промежуточный этап |
 | Статический анализ | [Конфигурация Ruff](pyproject.toml); [локальный вывод](docs/evidence/local-quality.txt): pip check, Ruff check и format прошли |
-| CI push/PR | [Конфигурация CI](.github/workflows/ci.yml); [зелёный PR CI](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289092768) |
+| CI push/PR | [Конфигурация](.github/workflows/ci.yml); [успешный CI в main после исправлений](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/49630494383) |
 | Неуспешный CI | [Красный запуск Pytest](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289104023): 1 неуспешный и 15 успешных тестов; задание сборки образа пропущено. [PR №2](https://github.com/LevOvchinnikov/temperature-api-devops/pull/2) закрыт без слияния |
-| Docker и непривилегированный пользователь | [Dockerfile](Dockerfile); [успешная сборка, UID и проверки HTTP](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289092768) |
-| GHCR и версия исходников | [Пакет](https://github.com/users/LevOvchinnikov/packages/container/package/temperature-api-devops), теги v0.1.0, latest, sha-f08fcde4ceeadfed50b60affd72a1f868dbd39ec; [анонимное получение манифеста](docs/evidence/ghcr-public.txt) |
-| Расширение 5.2 | [Успешная публикация по тегу v0.1.0](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48289511361), [исходный коммит релиза](https://github.com/LevOvchinnikov/temperature-api-devops/commit/f08fcde4ceeadfed50b60affd72a1f868dbd39ec) |
-| Docker Compose (запуск одной командой) | [docker-compose.yml](docker-compose.yml), инструкция `docker compose up -d` в [README](README.md#docker-compose-и-мониторинг-prometheus--grafana), workflow [.github/workflows/monitoring.yml](.github/workflows/monitoring.yml), [зелёный запуск `docker compose up -d` в Actions](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48299525668) |
+| Docker и непривилегированный пользователь | [Dockerfile](Dockerfile); [сборка, UID и HTTP-проверки](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/49630506175) |
+| GHCR и версия исходников | [Пакет](https://github.com/users/LevOvchinnikov/packages/container/package/temperature-api-devops): v0.2.0, latest, sha-44c8103e022c3a10589be355b4b93281557158e5; [публичный доступ](docs/evidence/ghcr-v0.2.0-public.txt), [вывод запуска](docs/evidence/ghcr-v0.2.0-run.txt) |
+| Расширение 5.2 | [Успешная публикация по тегу v0.2.0](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/49630506175), [коммит релиза](https://github.com/LevOvchinnikov/temperature-api-devops/commit/44c8103e022c3a10589be355b4b93281557158e5) |
+| Docker Compose (запуск одной командой) | [docker-compose.yml](docker-compose.yml), инструкция `docker compose up -d` в [README](README.md#docker-compose-и-мониторинг-prometheus--grafana), workflow [.github/workflows/monitoring.yml](.github/workflows/monitoring.yml), [зелёный запуск `docker compose up -d` в Actions](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/49630494320) |
 | Мониторинг (Prometheus + Grafana) | Инструментализация [app/metrics.py](app/metrics.py), автотесты [tests/test_metrics.py](tests/test_metrics.py) (всего 17 зелёных тестов), пример ответа [/metrics](docs/evidence/local-metrics.txt), конфигурация [monitoring/prometheus.yml](monitoring/prometheus.yml), provisioning [источника данных](monitoring/grafana/provisioning/datasources/prometheus.yml) и [дашбордов](monitoring/grafana/provisioning/dashboards/dashboards.yml), дашборд [temperature-api.json](monitoring/grafana/dashboards/temperature-api.json), скриншоты [дашборда Grafana](screenshots/grafana-dashboard.png) и [целей Prometheus (`UP`)](screenshots/prometheus-targets.png) |
 | Нагрузочное тестирование (Locust) | Сценарий [load_tests/locustfile.py](load_tests/locustfile.py), результаты [CSV](load_tests/results/locust_stats.csv), [JSON-сводка](load_tests/results/summary.json), [HTML-отчёт](load_tests/results/locust_report.html), скриншоты [статистики Locust](screenshots/locust-statistics.png) и [графиков Locust](screenshots/locust-charts.png) |
 
-Образ: `ghcr.io/levovchinnikov/temperature-api-devops:v0.1.0`.
-Контрольная сумма образа: `sha256:10fc46e7d74076c6d22160d7037e9860ed99002f48f39baa2dbecfbe9eebab20`.
+Образ: `ghcr.io/levovchinnikov/temperature-api-devops:v0.2.0`.
+Контрольная сумма образа: `sha256:778d356c98a851ed3987adf898ed6121bb9b43a3c2ae9ff16277bf18154431fc`.
 Снимок настроек Secrets сделан 9 декабря 2026 года. Обрезаны только панели
 браузера с посторонними вкладками; содержимое страницы не изменялось.
 Отсутствие пользовательских секретов не мешает публикации: GitHub Actions
@@ -101,9 +101,9 @@ API не хранит данные; конвертация выполняетс�
 Actions. В workflow проверяется сборка текущего кода, а затем отдельный шаг
 скачивает только что опубликованный образ по SHA из GHCR и запускает его на порту 8001.
 Проверяются непривилегированный пользователь, /health, конвертация 25 °C в
-77 °F, неверный ввод и /docs. Вывод сохраняется в артефакт docker-release-check.
-[Успешный запуск со скачиванием релиза](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48297333750).
-[Сохранённый вывод из артефакта](docs/evidence/ghcr-run.txt): скачивание выполнено,
+77 °F, неверный ввод, /docs и /metrics. Вывод сохраняется в артефакт docker-release-check.
+[Успешный запуск со скачиванием релиза](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/49630506175).
+[Сохранённый вывод из артефакта](docs/evidence/ghcr-v0.2.0-run.txt): скачивание выполнено,
 digest совпал с релизом, UID и все HTTP-проверки прошли.
 Этот файл сохранён в репозитории и не зависит от срока хранения артефактов Actions.
 
@@ -131,3 +131,5 @@ DISM ScanHealth не обнаружил повреждений хранилищ�
 Дата, компьютер и подтверждение этой репетиции пока не предоставлены.
 Успешный запуск Actions подтверждает автоматическую воспроизводимость,
 но не является доказательством репетиции на компьютере для защиты.
+
+Проверки после исправлений выполнены 15 декабря 2026 года. Ранний релиз v0.1.0 и его журналы оставлены как исторические материалы; для проверки мониторинга используйте v0.2.0.
