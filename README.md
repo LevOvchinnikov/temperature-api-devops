@@ -142,6 +142,7 @@ PR и рабочие ветки проходят сборку без публи�
 ```powershell
 git switch main
 git pull --ff-only
+# Пример выпуска: выбирайте новую, ещё не существующую версию.
 git tag -a v0.2.0 -m 'Релиз 0.2.0'
 git push origin v0.2.0
 docker pull ghcr.io/levovchinnikov/temperature-api-devops:v0.2.0
