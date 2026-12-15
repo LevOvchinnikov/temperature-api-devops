@@ -51,9 +51,9 @@ API не хранит данные; конвертация выполняетс�
 ### 1. Docker Compose
 
 Файл [docker-compose.yml](docker-compose.yml) поднимает всю инфраструктуру одной командой `docker compose up -d`:
-- `api` (порт `8000:8000`) — сборка из локального [Dockerfile](Dockerfile), передача `APP_NAME`, `APP_VERSION`, `UVICORN_HOST=0.0.0.0`, `UVICORN_PORT=8000`, `UVICORN_LOG_LEVEL` через переменные окружения; ожидание готовности по встроенному `HEALTHCHECK`.
-- `prometheus` (`prom/prometheus:v2.55.1`, порт `9090:9090`) — стартует после `service_healthy` у `api`, опрашивает `http://api:8000/metrics` каждые `5s` ([monitoring/prometheus.yml](monitoring/prometheus.yml)).
-- `grafana` (`grafana/grafana-oss:11.3.1`, порт `3000:3000`) — автоматически подключает источник данных `Prometheus` ([datasources/prometheus.yml](monitoring/grafana/provisioning/datasources/prometheus.yml)) и загружает дашборд `Temperature API — Мониторинг` ([temperature-api.json](monitoring/grafana/dashboards/temperature-api.json)).
+- `api` (порт `127.0.0.1:8000:8000`) — сборка из локального [Dockerfile](Dockerfile), передача `APP_NAME`, `APP_VERSION`, `UVICORN_HOST=0.0.0.0`, `UVICORN_PORT=8000`, `UVICORN_LOG_LEVEL` через переменные окружения; ожидание готовности по встроенному `HEALTHCHECK`.
+- `prometheus` (`prom/prometheus:v2.55.1`, порт `127.0.0.1:9090:9090`) — стартует после `service_healthy` у `api`, опрашивает `http://api:8000/metrics` каждые `5s` ([monitoring/prometheus.yml](monitoring/prometheus.yml)).
+- `grafana` (`grafana/grafana-oss:11.3.1`, порт `127.0.0.1:3000:3000`) — автоматически подключает источник данных `Prometheus` ([datasources/prometheus.yml](monitoring/grafana/provisioning/datasources/prometheus.yml)) и загружает дашборд `Temperature API — Мониторинг` ([temperature-api.json](monitoring/grafana/dashboards/temperature-api.json)).
 
 Поскольку на Windows-машине второго участника не установлены WSL2 и Docker Engine, живой нагрузочный прогон и снятие скриншотов выполнены локально на официальных portable-сборках Python `3.12.10`, Prometheus `2.55.1` и Grafana OSS `11.3.1` с теми же конфигурациями из `monitoring/`, а воспроизводимость `docker compose up -d` в контейнерной среде Linux проверяется отдельным workflow [.github/workflows/monitoring.yml](.github/workflows/monitoring.yml) в GitHub Actions.
 
@@ -81,9 +81,9 @@ API не хранит данные; конвертация выполняетс�
 
 ### 4. Сопоставление с метриками Prometheus / Grafana и выводы
 
-1. **Сходимость объёма и интенсивности трафика:** за 60-секундный тест Locust отправил `21 424` запроса (`361,18 RPS` в среднем, `372,7 RPS` на установившемся плато). В `/metrics` ([local-metrics.txt](docs/evidence/local-metrics.txt)) и на дашборде Grafana зафиксировано `21 427` запросов (`15 039` — `/convert` 200, `4 304` — `/health` 200, `2 084` — `/convert` 422; разница в 3 запроса — предварительные проверки готовности перед стартом нагрузки) и пиковый RPS `375 req/s`.
-2. **Время ответа:** по серверной гистограмме `http_request_duration_seconds` среднее время обработки внутри FastAPI составило `2,76 мс` (`p50 ≈ 2,24–2,51 мс`, `p95 ≈ 8,49–9,88 мс`). Клиентские замеры Locust (`avg = 5,64 мс`, `p50 = 5 мс`, `p95 = 12 мс`) выше на ~2,5–3 мс за счёт накладных расходов клиентских HTTP-сокетов и планировщика корутин gevent в Locust.
-3. **Ошибки и доступность:** серверных ошибок `HTTP 5xx` и сбоев соединений — `0` (`0,00 %`), сервис оставался непрерывно доступен (`up = 1`, `100,0 %`). Невалидные запросы (`2 084` ответа `HTTP 422`, `9,73 %` трафика в точном соответствии с весом задачи `1/10`) корректно отклоняются валидацией FastAPI и отображаются в Grafana отдельно от ошибок сервера `5xx`.
+1. **Сходимость объёма и интенсивности трафика:** за 60-секундный тест Locust отправил `21 424` запроса (`361,18 RPS` по интервалу статистики Locust; `21 424 / 60 ≈ 357,07 RPS` за номинальные 60 секунд, `372,7 RPS` на установившемся плато). В `/metrics` ([local-metrics.txt](docs/evidence/local-metrics.txt)) и на дашборде Grafana зафиксировано `21 427` запросов (`15 039` — `/convert` 200, `4 304` — `/health` 200, `2 084` — `/convert` 422; разница в 3 запроса — предварительные проверки готовности перед стартом нагрузки) и пиковый RPS `375 req/s`.
+2. **Время ответа:** по серверной гистограмме `http_request_duration_seconds` среднее время обработки внутри FastAPI составило `2,76 мс` (`p50 ≈ 2,24–2,51 мс`, `p95 ≈ 8,49–9,88 мс`). Клиентские замеры Locust (`avg = 5,64 мс`, `p50 = 5 мс`, `p95 = 12 мс`) выше примерно на 2,5–3 мс. Возможны накладные расходы клиента и сети; их вклад отдельно не измерялся.
+3. **Ошибки и доступность:** серверных ошибок `HTTP 5xx` и сбоев соединений — `0` (`0,00 %`), сервис оставался непрерывно доступен (`up = 1`, `100,0 %`). Невалидные запросы (`2 084` ответа `HTTP 422`, `9,73 %` трафика, что близко к ожидаемым 10 % согласно весам сценариев Locust) корректно отклоняются валидацией FastAPI и отображаются в Grafana отдельно от ошибок сервера `5xx`.
 
 ## Демонстрация и ограничения
 
@@ -99,7 +99,7 @@ API не хранит данные; конвертация выполняетс�
 
 По согласованию с пользователем контейнер демонстрируется на Linux в GitHub
 Actions. В workflow проверяется сборка текущего кода, а затем отдельный шаг
-скачивает опубликованный релиз v0.1.0 из GHCR и запускает его на порту 8001.
+скачивает только что опубликованный образ по SHA из GHCR и запускает его на порту 8001.
 Проверяются непривилегированный пользователь, /health, конвертация 25 °C в
 77 °F, неверный ввод и /docs. Вывод сохраняется в артефакт docker-release-check.
 [Успешный запуск со скачиванием релиза](https://github.com/LevOvchinnikov/temperature-api-devops/actions/runs/48297333750).
@@ -121,3 +121,13 @@ DISM ScanHealth не обнаружил повреждений хранилищ�
 [текущее состояние](docs/evidence/windows-current-status.json),
 [результат DISM](docs/evidence/windows-component-scan.txt),
 [ответ SFC](docs/evidence/windows-system-files-scan.txt).
+
+## Подготовка живой демонстрации
+
+До защиты участник с работающим Docker должен выполнить на своём компьютере:
+настроить пароль в .env по README, выполнить docker compose up -d --build,
+проверить docker compose ps, /docs, /health, /metrics, Prometheus /targets и
+вход в Grafana. После docker compose down повторить запуск и проверить данные.
+Дата, компьютер и подтверждение этой репетиции пока не предоставлены.
+Успешный запуск Actions подтверждает автоматическую воспроизводимость,
+но не является доказательством репетиции на компьютере для защиты.
