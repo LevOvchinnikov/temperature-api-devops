@@ -17,7 +17,7 @@ class Conversion(BaseModel):
 def create_app() -> FastAPI:
     application = FastAPI(
         title=os.getenv("APP_NAME", "Temperature API"),
-        version=os.getenv("APP_VERSION", "0.1.0"),
+        version=os.getenv("APP_VERSION", "0.2.0"),
     )
 
     @application.get("/health")

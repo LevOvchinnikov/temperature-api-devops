@@ -37,7 +37,7 @@ curl.exe -f http://localhost:8000/metrics
 | Переменная | По умолчанию | Назначение |
 |---|---|---|
 | APP_NAME | Temperature API | Заголовок OpenAPI |
-| APP_VERSION | 0.1.0 | Версия OpenAPI |
+| APP_VERSION | 0.2.0 | Версия OpenAPI |
 | UVICORN_HOST | 0.0.0.0 в Docker | Адрес сервера |
 | UVICORN_PORT | 8000 в Docker | Порт сервера |
 | UVICORN_LOG_LEVEL | info | Уровень журнала |
@@ -73,8 +73,8 @@ curl.exe -f http://localhost:8000/metrics
 Требуется запущенный Docker Desktop с контейнерами Linux или Docker Engine.
 
 ```powershell
-docker build -t temperature-api:0.1.0 .
-docker run -d --name temperature-api -p 8000:8000 temperature-api:0.1.0
+docker build -t temperature-api:0.2.0 .
+docker run -d --name temperature-api -p 8000:8000 temperature-api:0.2.0
 docker logs temperature-api
 docker inspect --format '{{.Config.User}}' temperature-api
 # 10001:10001
@@ -89,6 +89,8 @@ docker rm -f temperature-api
 Запуск всей инфраструктуры (`api`, `prometheus`, `grafana`) выполняется одной командой из корня репозитория:
 
 ```powershell
+Copy-Item .env.example .env
+# Заполните GRAFANA_ADMIN_PASSWORD собственным паролем в .env.
 docker compose up -d
 ```
 
@@ -100,7 +102,7 @@ docker compose up -d
 | Prometheus | http://localhost:9090 | Сбор метрик с `api:8000/metrics` каждые 5 с (цели: `/targets`) |
 | Grafana | http://localhost:3000 | Дашборд `Temperature API — Мониторинг` (автоподключение через provisioning) |
 
-Источник данных `Prometheus` ([datasources/prometheus.yml](monitoring/grafana/provisioning/datasources/prometheus.yml)) и дашборд ([temperature-api.json](monitoring/grafana/dashboards/temperature-api.json)) загружаются автоматически при старте Grafana. Анонимный просмотр дашборда включён в роли `Viewer`; учётные данные администратора по умолчанию для локального стенда — `admin` / `admin` (переопределяются через `GRAFANA_ADMIN_USER` и `GRAFANA_ADMIN_PASSWORD`).
+Источник данных `Prometheus` ([datasources/prometheus.yml](monitoring/grafana/provisioning/datasources/prometheus.yml)) и дашборд ([temperature-api.json](monitoring/grafana/dashboards/temperature-api.json)) загружаются автоматически при старте Grafana. Анонимный вход отключён. Вход: пользователь GRAFANA_ADMIN_USER и собственный пароль GRAFANA_ADMIN_PASSWORD из локального .env. Порты доступны только через 127.0.0.1. Для существующего тома смените ранее сохранённый пароль в интерфейсе Grafana.
 
 Проверка и остановка стека:
 
@@ -140,10 +142,10 @@ PR и рабочие ветки проходят сборку без публи�
 ```powershell
 git switch main
 git pull --ff-only
-git tag -a v0.1.0 -m 'Релиз 0.1.0'
-git push origin v0.1.0
-docker pull ghcr.io/levovchinnikov/temperature-api-devops:v0.1.0
-docker run --rm -p 8000:8000 ghcr.io/levovchinnikov/temperature-api-devops:v0.1.0
+git tag -a v0.2.0 -m 'Релиз 0.2.0'
+git push origin v0.2.0
+docker pull ghcr.io/levovchinnikov/temperature-api-devops:v0.2.0
+docker run --rm -p 8000:8000 ghcr.io/levovchinnikov/temperature-api-devops:v0.2.0
 ```
 
 Публикация использует временный GITHUB_TOKEN с packages:write, PAT не нужен.
@@ -175,7 +177,7 @@ docker run --rm -p 8000:8000 ghcr.io/levovchinnikov/temperature-api-devops:v0.1.
 ## Защита без локального Docker
 
 Откройте успешный запуск Actions: задание checks показывает тесты и Ruff,
-задание image — сборку, запуск текущего образа и шаг скачивания опубликованного
-релиза v0.1.0 из GHCR. В артефакте docker-release-check сохранены digest и
+задание image — сборку, запуск текущего образа и шаг скачивания только что опубликованного
+образа по SHA из GHCR (на push в main или при выпуске тега). В артефакте docker-release-check сохранены digest и
 результаты HTTP-проверок. Ссылки на реальные запуски находятся в REPORT.md.
 Демонстрацию Compose, Prometheus и Grafana выполняет напарник в своём окружении.
